@@ -1,26 +1,76 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #02020a;
+  --foreground: #ffffff;
+
+  /* Sci-Fi Admin Palette */
+  --primary: #00f0ff;
+  /* Cyan - Action */
+  --secondary: #7000ff;
+  /* Purple - Accent */
+  --success: #00ff9d;
+  /* Green - Status */
+  --warning: #ffb800;
+  /* Amber - Warning */
+  --danger: #ff0055;
+  /* Red - Alert */
+
+  --panel-bg: rgba(10, 10, 20, 0.7);
+  --panel-border: rgba(0, 240, 255, 0.15);
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  --color-primary: var(--primary);
+  --color-secondary: var(--secondary);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-danger: var(--danger);
 }
 
 body {
-  background: var(--background);
+  background: radial-gradient(circle at 50% 10%, #0f0f20 0%, #02020a 100%);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-geist-sans), system-ui, sans-serif;
+  min-height: 100vh;
+  overflow: hidden;
+  /* App-like feel */
+}
+
+/* Glass Panel Utility */
+.cockpit-panel {
+  background: var(--panel-bg);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid var(--panel-border);
+  box-shadow: 0 0 20px rgba(0, 0, 0, 0.5);
+}
+
+.cockpit-border-bottom {
+  border-bottom: 1px solid var(--panel-border);
+}
+
+.cockpit-border-right {
+  border-right: 1px solid var(--panel-border);
+}
+
+/* Scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: #02020a;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #333;
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--primary);
 }
