@@ -1,8 +1,22 @@
 "use client";
 
 import Sidebar from "@/components/Sidebar";
+import { useOrganization } from "@/context/OrganizationContext";
+import { useRouter } from "next/navigation";
+import { useEffect } from "react";
 
 export default function DashboardLayout({ children }: { children: React.ReactNode }) {
+    const { organization } = useOrganization();
+    const router = useRouter();
+
+    useEffect(() => {
+        if (!organization) {
+            router.push("/select-organization");
+        }
+    }, [organization, router]);
+
+    if (!organization) return null;
+
     return (
         <div className="flex h-screen bg-[#02020a] overflow-hidden">
             <Sidebar />

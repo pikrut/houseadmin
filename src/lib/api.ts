@@ -36,6 +36,53 @@ export async function login(identifier: string, password: string) {
     return res.json();
 }
 
+export async function fetchCurrentUser() {
+    const user = await authFetch("/api/users/me");
+    if (!user) return null;
+
+    try {
+        // Fetch organizations where this user is a member
+        // Strapi 5 uses documentId for relations filtering
+        const orgsRes = await authFetch(`/api/organizations?filters[users][documentId][$eq]=${user.documentId}`);
+        if (orgsRes && orgsRes.data) {
+            user.organizations = orgsRes.data;
+        } else {
+            user.organizations = [];
+        }
+    } catch (e) {
+        console.error("Failed to fetch user organizations", e);
+        user.organizations = [];
+    }
+
+    return user;
+}
+
+export async function fetchOrgMetrics(orgDocumentId: string) {
+    try {
+        // Parallel fetch for counts/data
+        const [guestsRes, defectsRes, feedbackRes] = await Promise.all([
+            authFetch(`/api/visit-logs?filters[organization][documentId][$eq]=${orgDocumentId}&filters[status][$eq]=active&pagination[pageSize]=1`),
+            authFetch(`/api/maintenance-requests?filters[organization][documentId][$eq]=${orgDocumentId}&filters[status][$ne]=resolved&pagination[pageSize]=1`),
+            authFetch(`/api/feedbacks?filters[organization][documentId][$eq]=${orgDocumentId}&fields[0]=rating&pagination[limit]=50`)
+        ]);
+
+        // Calculate Average Rating
+        const ratings = feedbackRes?.data?.map((f: any) => f.rating) || [];
+        const avgRating = ratings.length
+            ? (ratings.reduce((a: number, b: number) => a + b, 0) / ratings.length).toFixed(1)
+            : "N/A";
+
+        return {
+            activeGuests: guestsRes?.meta?.pagination?.total || 0,
+            maintenance: defectsRes?.meta?.pagination?.total || 0,
+            rating: avgRating
+        };
+    } catch (e) {
+        console.error("Failed to fetch metrics for org", orgDocumentId, e);
+        return { activeGuests: 0, maintenance: 0, rating: "-" };
+    }
+}
+
 export async function fetchStats() {
     // Parallel fetching for dashboard stats
     try {

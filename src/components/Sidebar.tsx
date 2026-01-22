@@ -1,14 +1,16 @@
 "use client";
 
-import { LayoutDashboard, Users, Wrench, MessageSquare, LogOut } from "lucide-react";
+import { LayoutDashboard, Users, Wrench, MessageSquare, LogOut, Building2, ArrowLeftRight } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import clsx from "clsx";
 import Cookies from "js-cookie";
+import { useOrganization } from "@/context/OrganizationContext";
 
 export default function Sidebar() {
     const pathname = usePathname();
     const router = useRouter();
+    const { organization } = useOrganization();
 
     const menu = [
         { label: "Dashboard", icon: LayoutDashboard, href: "/dashboard" },
@@ -29,7 +31,18 @@ export default function Sidebar() {
                 <h1 className="text-2xl font-bold tracking-tighter text-primary drop-shadow-[0_0_10px_rgba(0,240,255,0.5)]">
                     HOUSE<span className="text-white">ADMIN</span>
                 </h1>
-                <p className="text-xs text-gray-400 mt-1 uppercase tracking-widest">System Control</p>
+
+                {organization && (
+                    <div className="mt-4 p-3 bg-white/5 rounded-lg border border-white/10">
+                        <div className="flex items-center gap-2 text-white/50 text-xs uppercase tracking-wider mb-1">
+                            <Building2 size={12} />
+                            <span>Workspace</span>
+                        </div>
+                        <div className="text-white font-medium truncate">
+                            {organization.name}
+                        </div>
+                    </div>
+                )}
             </div>
 
             <nav className="flex-1 p-4 space-y-2">
@@ -54,7 +67,15 @@ export default function Sidebar() {
                 })}
             </nav>
 
-            <div className="p-4 border-t border-white/10">
+            <div className="p-4 border-t border-white/10 space-y-2">
+                <button
+                    onClick={() => router.push("/select-organization")}
+                    className="w-full flex items-center gap-3 px-4 py-3 text-gray-400 hover:text-white hover:bg-white/5 rounded-lg transition-all"
+                >
+                    <ArrowLeftRight size={20} />
+                    <span className="font-medium">Switch Org</span>
+                </button>
+
                 <button
                     onClick={handleLogout}
                     className="w-full flex items-center gap-3 px-4 py-3 text-danger hover:bg-danger/10 rounded-lg transition-all"

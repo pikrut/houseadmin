@@ -24,7 +24,7 @@ export default function LoginPage() {
             localStorage.setItem("adminToken", data.jwt);
             localStorage.setItem("userName", data.user.username);
             Cookies.set("adminToken", data.jwt);
-            router.push("/dashboard");
+            router.push("/select-organization");
         } catch (err) {
             setError("Invalid credentials. Access Denied.");
         } finally {
